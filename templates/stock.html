@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Stock Management{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Stock Management</h1>
+</div>
+
+<div class="card">
+    <div class="card-title">Adjust Inventory</div>
+    <div style="overflow-x: auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Current Stock</th>
+                    <th>Reorder Level</th>
+                    <th>Update Stock (+/-)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in products %}
+                <tr>
+                    <td style="font-weight: 500;">{{ p[1] }}</td>
+                    <td>
+                        {% if p[2] <= p[3] %} <span class="badge badge-danger">{{ p[2] }} (Low)</span>
+                            {% else %}
+                            <span class="badge badge-success">{{ p[2] }}</span>
+                            {% endif %}
+                    </td>
+                    <td>{{ p[3] }}</td>
+                    <td>
+                        <form method="POST" action="{{ url_for('adjust_stock', id=p[0]) }}"
+                            style="display:flex; gap:0.5rem; align-items:center;">
+                            <input type="number" name="adjustment" class="form-control" placeholder="0"
+                                style="width:100px; padding: 0.4rem;" required>
+                            <button type="submit" class="btn btn-primary btn-sm" style="padding: 0.4rem 0.8rem;">
+                                Update
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" style="text-align:center; padding: 1.5rem;">No products found</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-title">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+        </svg>
+        Recent Stock Changes
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>Time</th>
+                <th>Product</th>
+                <th>Change</th>
+                <th>Updated By</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for log in stock_logs %}
+            <tr>
+                <td style="color:var(--text-muted); font-size:0.9rem;">{{ log[3].strftime('%Y-%m-%d %H:%M') }}</td>
+                <td style="font-weight:500;">{{ log[1] }}</td>
+                <td>
+                    {% if log[2] > 0 %}
+                    <span class="badge badge-success">+{{ log[2] }}</span>
+                    {% else %}
+                    <span class="badge badge-danger">{{ log[2] }}</span>
+                    {% endif %}
+                </td>
+                <td>{{ log[4] }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="4" style="text-align:center; padding: 1.5rem;">No recent activity</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

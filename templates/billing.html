@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+{% block title %}Billing{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">New Transaction</h1>
+</div>
+
+<form method="POST" action="{{ url_for('billing') }}">
+    <div class="card">
+        <div class="card-title">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            Customer Details
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">Customer Name</label>
+                <input type="text" name="customer_name" class="form-control" value="Walk-in Customer" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Payment Method</label>
+                <select name="payment_method" class="form-control">
+                    <option value="Cash">Cash</option>
+                    <option value="Card">Card</option>
+                    <option value="UPI">UPI</option>
+                    <option value="Cheque">Cheque</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title" style="justify-content:space-between">
+            <div style="display:flex; align-items:center; gap:0.75rem;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="9" cy="21" r="1"></circle>
+                    <circle cx="20" cy="21" r="1"></circle>
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                </svg>
+                Cart Items
+            </div>
+            <button type="button" onclick="addCartItem()" class="btn btn-primary btn-sm">
+                <svg viewBox="0 0 24 24">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                Add Item
+            </button>
+        </div>
+
+        <div id="cart-items">
+            <!-- Items injected by JS -->
+        </div>
+
+        <div style="margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+            <div
+                style="display: flex; justify-content: flex-end; gap: 3rem; font-size: 1.1rem; color: var(--text-muted);">
+                <div>Subtotal: <span id="subtotal" style="color: var(--text-main); font-weight: 600;">$0.00</span></div>
+                <div>Discount: <span id="total-discount" style="color: var(--success); font-weight: 600;">$0.00</span>
+                </div>
+                <div>Tax (8.5%): <span id="tax" style="color: var(--text-main); font-weight: 600;">$0.00</span></div>
+            </div>
+            <div
+                style="display: flex; justify-content: flex-end; margin-top: 1rem; font-size: 1.5rem; font-weight: 700; color: var(--primary);">
+                Total: <span id="net-total" style="margin-left: 1rem;">$0.00</span>
+            </div>
+        </div>
+    </div>
+
+    <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+        <button type="button" onclick="clearCart()" class="btn btn-secondary">
+            Clear Cart
+        </button>
+        <button type="submit" class="btn btn-success" style="padding: 0.75rem 2rem; font-size: 1.1rem;">
+            <svg style="margin-right: 0.5rem;" viewBox="0 0 24 24">
+                <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            Complete Sale
+        </button>
+    </div>
+</form>
+
+<script>
+    let cartCounter = 0;
+    // Products data passed from Flask
+    const products = {{ products| tojson | safe }};
+
+    function addCartItem() {
+        cartCounter++;
+        const container = document.getElementById('cart-items');
+        const row = document.createElement('div');
+        row.className = 'cart-item';
+        row.id = 'cart-item-' + cartCounter;
+        row.style.cssText = 'background: rgba(0,0,0,0.2); padding: 1rem; border-radius: 10px; margin-bottom: 1rem;';
+
+        row.innerHTML = `
+        <div style="display: flex; gap: 1rem; align-items: flex-end; margin-bottom: 0.5rem;">
+            <div style="flex: 2;">
+                <label class="form-label">Product</label>
+                <select name="product_id[]" class="form-control product-select" onchange="updateProductInfo(${cartCounter}); updateTotals();" required>
+                    <option value="">Select Product...</option>
+                    ${products.map(p => `
+                        <option value="${p[0]}" data-price="${p[2]}" data-discount="${p[4]}" data-stock="${p[3]}">
+                            ${p[1]} ($${p[2].toFixed(2)}${p[4] > 0 ? ' - ' + p[4] + '% Off' : ''}) [Stock: ${p[3]}]
+                        </option>
+                    `).join('')}
+                </select>
+            </div>
+            <div style="flex: 1;">
+                <label class="form-label">Quantity</label>
+                <input type="number" name="quantity[]" class="form-control" value="1" min="1" onchange="updateTotals()" required>
+            </div>
+            <div style="flex: 1;">
+                <label class="form-label">
+                    Discount (%)
+                    <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: normal;" id="product-discount-${cartCounter}"></span>
+                </label>
+                <input type="number" name="discount[]" class="form-control discount-input" value="0" min="0" max="100" step="0.01" onchange="updateTotals()" placeholder="0">
+            </div>
+            <button type="button" onclick="removeCartItem(${cartCounter})" class="btn btn-danger btn-sm" style="height: 42px; width: 42px; display: flex; align-items: center; justify-content: center;">
+                <svg viewBox="0 0 24 24" style="width: 20px; height: 20px;"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+            </button>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.5rem; background: rgba(0,0,0,0.1); border-radius: 6px;">
+            <div style="font-size: 0.9rem; color: var(--text-muted);">
+                <span id="item-price-${cartCounter}">Unit Price: $0.00</span>
+                <span style="margin-left: 1rem;" id="item-discount-${cartCounter}">Discount: $0.00</span>
+            </div>
+            <div style="font-weight: 600; font-size: 1.1rem;" id="item-total-${cartCounter}">
+                Item Total: $0.00
+            </div>
+        </div>
+    `;
+        container.appendChild(row);
+        updateTotals();
+    }
+
+    function updateProductInfo(itemId) {
+        const item = document.getElementById('cart-item-' + itemId);
+        const select = item.querySelector('.product-select');
+        const discountInput = item.querySelector('.discount-input');
+        const productDiscountLabel = document.getElementById('product-discount-' + itemId);
+
+        if (select.value) {
+            const option = select.options[select.selectedIndex];
+            const productDiscount = parseFloat(option.getAttribute('data-discount') || 0);
+
+            if (productDiscount > 0) {
+                productDiscountLabel.textContent = `(Product: ${productDiscount}%)`;
+                // Set the discount input to the product's default discount
+                discountInput.value = productDiscount;
+            } else {
+                productDiscountLabel.textContent = '';
+                discountInput.value = 0;
+            }
+        } else {
+            productDiscountLabel.textContent = '';
+            discountInput.value = 0;
+        }
+
+        updateTotals();
+    }
+
+    function removeCartItem(id) {
+        const item = document.getElementById('cart-item-' + id);
+        if (item) item.remove();
+        updateTotals();
+    }
+
+    function clearCart() {
+        document.getElementById('cart-items').innerHTML = '';
+        addCartItem();
+    }
+
+    function updateTotals() {
+        let subtotal = 0;
+        let totalDiscountAmount = 0;
+        const items = document.querySelectorAll('.cart-item');
+
+        items.forEach((item, index) => {
+            const select = item.querySelector('select[name="product_id[]"]');
+            const qtyInput = item.querySelector('input[name="quantity[]"]');
+            const discountInput = item.querySelector('input[name="discount[]"]');
+
+            if (select.value && qtyInput.value) {
+                const option = select.options[select.selectedIndex];
+                const price = parseFloat(option.getAttribute('data-price') || 0);
+                const qty = parseInt(qtyInput.value || 0);
+                const discount = parseFloat(discountInput.value || 0);
+
+                const itemSubtotal = price * qty;
+                const discountAmount = itemSubtotal * (discount / 100);
+                const itemTotal = itemSubtotal - discountAmount;
+
+                subtotal += itemSubtotal;
+                totalDiscountAmount += discountAmount;
+
+                // Update item display
+                const itemId = item.id.split('-')[2];
+                const itemPriceEl = document.getElementById('item-price-' + itemId);
+                const itemDiscountEl = document.getElementById('item-discount-' + itemId);
+                const itemTotalEl = document.getElementById('item-total-' + itemId);
+
+                if (itemPriceEl) itemPriceEl.textContent = `Unit Price: $${price.toFixed(2)} × ${qty}`;
+                if (itemDiscountEl) itemDiscountEl.textContent = `Discount: -$${discountAmount.toFixed(2)} (${discount}%)`;
+                if (itemTotalEl) itemTotalEl.textContent = `Item Total: $${itemTotal.toFixed(2)}`;
+            }
+        });
+
+        const afterDiscount = subtotal - totalDiscountAmount;
+        const tax = afterDiscount * 0.085;
+        const netTotal = afterDiscount + tax;
+
+        document.getElementById('subtotal').textContent = '$' + subtotal.toFixed(2);
+        document.getElementById('total-discount').textContent = '-$' + totalDiscountAmount.toFixed(2);
+        document.getElementById('tax').textContent = '$' + tax.toFixed(2);
+        document.getElementById('net-total').textContent = '$' + netTotal.toFixed(2);
+    }
+
+    // Init
+    if (document.getElementById('cart-items').children.length === 0) {
+        addCartItem();
+    }
+</script>
+
+<style>
+    .discount-input {
+        border: 2px solid var(--success) !important;
+    }
+
+    .discount-input:focus {
+        border-color: var(--success) !important;
+        box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.1) !important;
+    }
+</style>
+{% endblock %}

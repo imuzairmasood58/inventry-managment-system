@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Invoice History{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Invoice History</h1>
+</div>
+
+<div class="card">
+    <div class="card-title">All Invoices</div>
+    <div style="overflow-x: auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Invoice ID</th>
+                    <th>Customer Name</th>
+                    <th>Date</th>
+                    <th>Total Amount</th>
+                    <th>Payment</th>
+                    <th>Issued By</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for inv in invoices %}
+                <tr>
+                    <td>#{{ inv[0] }}</td>
+                    <td>{{ inv[1] }}</td>
+                    <td>{{ inv[2].strftime('%b %d, %Y %I:%M %p') }}</td>
+                    <td style="font-weight: 600; color: var(--success);">${{ "%.2f"|format(inv[3]) }}</td>
+                    <td><span class="badge badge-info">{{ inv[4] }}</span></td>
+                    <td>{{ inv[5] }}</td>
+                    <td>
+                        <a href="{{ url_for('view_invoice', invoice_id=inv[0]) }}" class="btn btn-secondary btn-sm"
+                            style="padding: 0.4rem;">
+                            <svg viewBox="0 0 24 24" style="width:16px;height:16px;">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" style="text-align:center; padding: 2rem; color: var(--text-muted);">No invoices
+                        found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

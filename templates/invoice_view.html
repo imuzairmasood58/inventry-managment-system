@@ -1,0 +1,369 @@
+{% extends "base.html" %}
+{% block title %}Invoice #{{ invoice[0] }}{% endblock %}
+
+{% block content %}
+<div class="page-header print:hidden">
+    <h1 class="page-title">Invoice Details</h1>
+    <button onclick="window.print()" class="btn btn-primary">
+        <svg viewBox="0 0 24 24">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+        </svg>
+        Print Invoice
+    </button>
+</div>
+
+<div class="receipt-container">
+    <div class="receipt">
+        <!-- Company Header -->
+        <div class="receipt-header">
+            <h1>NeoPOS</h1>
+        </div>
+
+        <!-- Invoice Details -->
+        <div class="receipt-info">
+            <div class="info-line">Invoice No: {{ invoice[0] }}</div>
+            <div class="info-line">Location: Main Store</div>
+            <div class="info-line">Contact: +92-300-1234567</div>
+            <div class="info-line">NTN: 1234567890123</div>
+            <div class="info-line">STRN: 12-34-5678-901-23</div>
+            <div class="info-line">Tax Formation: FBR, Pakistan</div>
+            <div class="info-line">POS ID: POS-001</div>
+            <div class="info-line">Register: {{ invoice[0] }}</div>
+            <div class="info-line">Date: {{ invoice[2].strftime('%d/%m/%Y') }}</div>
+            <div class="info-line">Time: {{ invoice[2].strftime('%I:%M %p') }}</div>
+            <div class="info-line">Cashier Name: {{ invoice[8] }}</div>
+        </div>
+
+        <!-- Thank You Message -->
+        <div class="receipt-thank-you">
+            THANK YOU FOR SHOPPING AT NEOPOS
+        </div>
+
+        <!-- Items Table -->
+        <table class="receipt-table">
+            <thead>
+                <tr>
+                    <th style="text-align: left;">ITEM Code</th>
+                    <th style="text-align: center;">QTY</th>
+                    <th style="text-align: right;">PRICE</th>
+                    <th style="text-align: right;">GST%</th>
+                    <th style="text-align: right;">TOTAL</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td colspan="5" style="font-weight: 600; padding-top: 8px;">{{ item[0] }}</td>
+                </tr>
+                <tr>
+                    <td style="text-align: left;">-</td>
+                    <td style="text-align: center;">{{ item[1] }}</td>
+                    <td style="text-align: right;">PKR{{ "%.2f"|format(item[2]) }}</td>
+                    <td style="text-align: right;">18%</td>
+                    <td style="text-align: right;">PKR{{ "%.2f"|format(item[3]) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Totals Section -->
+        <div class="receipt-totals">
+            <div class="total-line">
+                <span>Total QTY</span>
+                <span>{{ items|length }}</span>
+            </div>
+            <div class="total-line">
+                <span>Amount excluding sales tax</span>
+                <span>PKR{{ "%.2f"|format(invoice[5]) }}</span>
+            </div>
+            <div class="total-line">
+                <span>Sales Tax</span>
+                <span>PKR{{ "%.2f"|format(invoice[4]) }}</span>
+            </div>
+            <div class="total-line bold-line">
+                <span>Total Sales Value</span>
+                <span>PKR{{ "%.2f"|format(invoice[5]) }}</span>
+            </div>
+            <div class="total-line bold-line">
+                <span>Total Discount</span>
+                <span>PKR0.00</span>
+            </div>
+            <div class="total-line">
+                <span>FBR POS Service FEE</span>
+                <span>PKR{{ "%.2f"|format(invoice[4]) }}</span>
+            </div>
+            <div class="total-line bold-line large-text">
+                <span>Total Payable</span>
+                <span>PKR{{ "%.2f"|format(invoice[6]) }}</span>
+            </div>
+            <div class="total-line bold-line large-text">
+                <span>Total Receive</span>
+                <span>PKR{{ "%.2f"|format(invoice[6]) }}</span>
+            </div>
+            <div class="total-line">
+                <span>HBL</span>
+                <span></span>
+            </div>
+            <div class="total-line">
+                <span>Change Due</span>
+                <span>PKR0.00</span>
+            </div>
+        </div>
+
+        <!-- Exchange Policy -->
+        <div class="receipt-policy">
+            ----- EXCHANGE AND RETURN POLICY -----<br>
+            ---Item cannot be returned or exchanged.---
+        </div>
+
+        <!-- Company Footer -->
+        <div class="receipt-company-footer">
+            NEOPOS STORES (PRIVATE) LIMITED<br>
+            WEBSITE: WWW.NEOPOS.COM.PK
+        </div>
+
+        <!-- Barcode Area -->
+        <div class="receipt-barcode">
+            <svg width="200" height="60" style="margin: 10px auto; display: block;">
+                <rect x="0" y="0" width="2" height="60" fill="#000" />
+                <rect x="4" y="0" width="1" height="60" fill="#000" />
+                <rect x="8" y="0" width="3" height="60" fill="#000" />
+                <rect x="14" y="0" width="1" height="60" fill="#000" />
+                <rect x="18" y="0" width="2" height="60" fill="#000" />
+                <rect x="22" y="0" width="1" height="60" fill="#000" />
+                <rect x="26" y="0" width="3" height="60" fill="#000" />
+                <rect x="32" y="0" width="2" height="60" fill="#000" />
+                <rect x="36" y="0" width="1" height="60" fill="#000" />
+                <rect x="40" y="0" width="2" height="60" fill="#000" />
+                <rect x="44" y="0" width="3" height="60" fill="#000" />
+                <rect x="50" y="0" width="1" height="60" fill="#000" />
+                <rect x="54" y="0" width="2" height="60" fill="#000" />
+                <rect x="58" y="0" width="1" height="60" fill="#000" />
+                <rect x="62" y="0" width="3" height="60" fill="#000" />
+                <rect x="68" y="0" width="2" height="60" fill="#000" />
+                <rect x="72" y="0" width="1" height="60" fill="#000" />
+                <rect x="76" y="0" width="2" height="60" fill="#000" />
+                <rect x="80" y="0" width="3" height="60" fill="#000" />
+                <rect x="86" y="0" width="1" height="60" fill="#000" />
+                <rect x="90" y="0" width="2" height="60" fill="#000" />
+                <rect x="94" y="0" width="1" height="60" fill="#000" />
+                <rect x="98" y="0" width="3" height="60" fill="#000" />
+            </svg>
+            <div style="text-align: center; font-size: 10px; margin-top: 5px;">{{ invoice[0] }}{{
+                invoice[2].strftime('%Y%m%d') }}</div>
+        </div>
+
+        <!-- Verification Info -->
+        <div class="receipt-verification">
+            Verify this invoice through<br>
+            FBR Tax Asaan Mobile App<br>
+            or SMS at 9966 and type Dynamic Code<br>
+            POS Software by: NeoPOS Solutions<br>
+            FBR PRAS: 1234567891234567
+        </div>
+
+        <!-- QR Code and POS Logo -->
+        <div class="receipt-footer-logos">
+            <div class="qr-code">
+                <svg width="80" height="80" viewBox="0 0 80 80">
+                    <rect x="0" y="0" width="80" height="80" fill="white" />
+                    <rect x="5" y="5" width="10" height="10" fill="black" />
+                    <rect x="20" y="5" width="10" height="10" fill="black" />
+                    <rect x="35" y="5" width="10" height="10" fill="black" />
+                    <rect x="50" y="5" width="10" height="10" fill="black" />
+                    <rect x="65" y="5" width="10" height="10" fill="black" />
+                    <rect x="5" y="20" width="10" height="10" fill="black" />
+                    <rect x="35" y="20" width="10" height="10" fill="black" />
+                    <rect x="65" y="20" width="10" height="10" fill="black" />
+                    <rect x="5" y="35" width="10" height="10" fill="black" />
+                    <rect x="20" y="35" width="10" height="10" fill="black" />
+                    <rect x="35" y="35" width="10" height="10" fill="black" />
+                    <rect x="50" y="35" width="10" height="10" fill="black" />
+                    <rect x="65" y="35" width="10" height="10" fill="black" />
+                    <rect x="5" y="50" width="10" height="10" fill="black" />
+                    <rect x="35" y="50" width="10" height="10" fill="black" />
+                    <rect x="65" y="50" width="10" height="10" fill="black" />
+                    <rect x="5" y="65" width="10" height="10" fill="black" />
+                    <rect x="20" y="65" width="10" height="10" fill="black" />
+                    <rect x="35" y="65" width="10" height="10" fill="black" />
+                    <rect x="50" y="65" width="10" height="10" fill="black" />
+                    <rect x="65" y="65" width="10" height="10" fill="black" />
+                </svg>
+            </div>
+            <div class="pos-logo">
+                <div
+                    style="background: #000; color: #fff; padding: 8px 16px; font-weight: bold; font-size: 18px; border-radius: 4px;">
+                    FBR<br>
+                    <span style="font-size: 24px;">POS</span><br>
+                    <span style="font-size: 10px;">INVOICING SYSTEM</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .receipt-container {
+        max-width: 400px;
+        margin: 0 auto;
+        padding: 20px;
+        background: white;
+    }
+
+    .receipt {
+        background: white;
+        color: #000;
+        font-family: 'Courier New', monospace;
+        font-size: 11px;
+        line-height: 1.4;
+        padding: 20px;
+        border: 1px solid #ddd;
+    }
+
+    .receipt-header {
+        text-align: center;
+        margin-bottom: 15px;
+    }
+
+    .receipt-header h1 {
+        font-size: 32px;
+        font-weight: bold;
+        margin: 0;
+        color: #000;
+        letter-spacing: 2px;
+    }
+
+    .receipt-info {
+        margin-bottom: 15px;
+        font-size: 10px;
+    }
+
+    .info-line {
+        margin: 2px 0;
+    }
+
+    .receipt-thank-you {
+        text-align: center;
+        font-weight: bold;
+        margin: 15px 0;
+        padding: 8px 0;
+        border-top: 1px dashed #000;
+        border-bottom: 1px dashed #000;
+        font-size: 10px;
+    }
+
+    .receipt-table {
+        width: 100%;
+        margin: 15px 0;
+        border-collapse: collapse;
+        font-size: 10px;
+    }
+
+    .receipt-table th {
+        border-bottom: 1px solid #000;
+        padding: 5px 2px;
+        font-weight: bold;
+    }
+
+    .receipt-table td {
+        padding: 3px 2px;
+    }
+
+    .receipt-totals {
+        margin: 15px 0;
+        font-size: 10px;
+    }
+
+    .total-line {
+        display: flex;
+        justify-content: space-between;
+        margin: 4px 0;
+    }
+
+    .total-line.bold-line {
+        font-weight: bold;
+    }
+
+    .total-line.large-text {
+        font-size: 12px;
+        margin: 8px 0;
+    }
+
+    .receipt-policy {
+        text-align: center;
+        margin: 15px 0;
+        font-size: 9px;
+        line-height: 1.6;
+    }
+
+    .receipt-company-footer {
+        text-align: center;
+        font-size: 9px;
+        margin: 15px 0;
+        line-height: 1.6;
+    }
+
+    .receipt-barcode {
+        margin: 15px 0;
+        text-align: center;
+    }
+
+    .receipt-verification {
+        text-align: center;
+        font-size: 8px;
+        margin: 15px 0;
+        line-height: 1.6;
+    }
+
+    .receipt-footer-logos {
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        margin: 20px 0;
+        padding: 10px 0;
+        border-top: 1px dashed #000;
+    }
+
+    .qr-code svg {
+        border: 2px solid #000;
+    }
+
+    @media print {
+        body {
+            background: white !important;
+        }
+
+        .page-header {
+            display: none !important;
+        }
+
+        .receipt-container {
+            max-width: 80mm;
+            padding: 0;
+            margin: 0;
+        }
+
+        .receipt {
+            border: none;
+            padding: 10px;
+            font-size: 10px;
+        }
+
+        .receipt-header h1 {
+            font-size: 28px;
+        }
+
+        @page {
+            size: 80mm auto;
+            margin: 0;
+        }
+    }
+
+    /* Override dark mode for receipt */
+    .receipt * {
+        color: #000 !important;
+    }
+</style>
+{% endblock %}

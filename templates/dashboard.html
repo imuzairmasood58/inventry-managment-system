@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Dashboard Overview</h1>
+    <a href="{{ url_for('auto_discount') }}" class="btn btn-warning">
+        <svg viewBox="0 0 24 24">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+        </svg>
+        Auto-Apply Discount
+    </a>
+</div>
+
+<!-- Stats Grid -->
+<div
+    style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+    <!-- Today's Sales -->
+    <div class="card"
+        style="margin:0; padding: 1.5rem; display: flex; align-items: start; justify-content: space-between;">
+        <div>
+            <div style="color: var(--text-muted); font-size: 0.875rem; font-weight: 500; margin-bottom: 0.5rem;">Total
+                Sales (Today)</div>
+            <div style="font-size: 1.875rem; font-weight: 700; color: var(--success);">${{
+                "%.2f"|format(stats.today_sales) }}</div>
+            <div style="font-size: 0.875rem; color: var(--text-muted); margin-top: 0.25rem;">{{ stats.today_invoices }}
+                Invoices</div>
+        </div>
+        <div style="background: rgba(16, 185, 129, 0.2); padding: 0.75rem; border-radius: 12px; color: #34d399;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="1" x2="12" y2="23"></line>
+                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+            </svg>
+        </div>
+    </div>
+
+    <!-- Total Products -->
+    <div class="card"
+        style="margin:0; padding: 1.5rem; display: flex; align-items: start; justify-content: space-between;">
+        <div>
+            <div style="color: var(--text-muted); font-size: 0.875rem; font-weight: 500; margin-bottom: 0.5rem;">Total
+                Products</div>
+            <div style="font-size: 1.875rem; font-weight: 700;">{{ stats.total_products }}</div>
+            <div style="font-size: 0.875rem; color: var(--text-muted); margin-top: 0.25rem;">in inventory</div>
+        </div>
+        <div style="background: rgba(99, 102, 241, 0.2); padding: 0.75rem; border-radius: 12px; color: #818cf8;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="16.5" y1="9.4" x2="7.5" y2="4.21"></line>
+                <path
+                    d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z">
+                </path>
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                <line x1="12" y1="22.08" x2="12" y2="12"></line>
+            </svg>
+        </div>
+    </div>
+
+    <!-- Low Stock -->
+    <div class="card"
+        style="margin:0; padding: 1.5rem; display: flex; align-items: start; justify-content: space-between;">
+        <div>
+            <div style="color: var(--text-muted); font-size: 0.875rem; font-weight: 500; margin-bottom: 0.5rem;">Low
+                Stock Alert</div>
+            <div style="font-size: 1.875rem; font-weight: 700; color: var(--danger);">{{ stats.low_stock_count }}</div>
+            <div style="font-size: 0.875rem; color: var(--text-muted); margin-top: 0.25rem;">items need reorder</div>
+        </div>
+        <div style="background: rgba(239, 68, 68, 0.2); padding: 0.75rem; border-radius: 12px; color: #f87171;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z">
+                </path>
+                <line x1="12" y1="9" x2="12" y2="13"></line>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+        </div>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem;">
+    <!-- Sales Chart -->
+    <div class="card">
+        <div class="card-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="20" x2="18" y2="10"></line>
+                <line x1="12" y1="20" x2="12" y2="4"></line>
+                <line x1="6" y1="20" x2="6" y2="14"></line>
+            </svg>
+            Weekly Sales Trend
+        </div>
+        <div
+            style="height: 300px; display: flex; align-items: flex-end; gap: 1rem; padding-top: 1rem; border-bottom: 1px solid var(--border);">
+            {% for d in stats.daily_sales_chart %}
+            <div
+                style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; height: 100%;">
+                <div style="flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center;">
+                    <div
+                        style="width: 40px; background: linear-gradient(to top, var(--primary), var(--accent)); border-radius: 4px 4px 0 0; height: {{ (d[1] / stats.max_sale * 250)|round }}px; min-height: 4px; transition: height 1s ease;">
+                    </div>
+                </div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">{{ d[0].strftime('%a') }}</div>
+            </div>
+            {% else %}
+            <div
+                style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; color:var(--text-muted);">
+                No sales data for this week</div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Top Products -->
+    <div class="card">
+        <div class="card-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M6 9l6 6 6-6"></path>
+            </svg>
+            Best Selling Items
+        </div>
+        <div>
+            {% for p in stats.best_sellers %}
+            <div
+                style="display: flex; align-items: center; justify-content: space-between; padding: 1rem 0; border-bottom: 1px solid var(--border);">
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <div
+                        style="width: 32px; height: 32px; background: rgba(255,255,255,0.05); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--text-muted);">
+                        {{ loop.index }}</div>
+                    <div style="font-weight: 500;">{{ p[0] }}</div>
+                </div>
+                <div class="badge badge-success">{{ p[1] }} sold</div>
+            </div>
+            {% else %}
+            <div style="text-align:center; padding: 1rem; color: var(--text-muted);">No data available</div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Recent Invoices -->
+<div class="card">
+    <div class="card-title">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+            <polyline points="10 9 9 9 8 9"></polyline>
+        </svg>
+        Recent Invoices
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>Inv #</th>
+                <th>Customer</th>
+                <th>Date</th>
+                <th>Amount</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for inv in stats.recent_invoices %}
+            <tr>
+                <td>#{{ inv[0] }}</td>
+                <td>{{ inv[1] }}</td>
+                <td>{{ inv[2].strftime('%Y-%m-%d %H:%M') }}</td>
+                <td>${{ "%.2f"|format(inv[3]) }}</td>
+                <td>
+                    <a href="{{ url_for('view_invoice', invoice_id=inv[0]) }}" class="btn btn-secondary btn-sm"
+                        style="padding: 0.25rem 0.5rem;">
+                        <svg viewBox="0 0 24 24" style="width:16px;height:16px;margin:0;">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                    </a>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5" style="text-align:center; padding: 2rem;">No recent invoices</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
